@@ -38,7 +38,7 @@ already excluded from template sync, so nothing reinstates it.
 
 Outside this directory, a blueprint-only artefact needs all three steps:
 
-1. Remove it in `remove_blueprint_specific_files()` in `initialize.sh` — in **both** the `--dry-run` and the real branch.
+1. Add it to `PRUNE_PATHS` in `script/prune-blueprint`, which `initialize.sh` runs to remove it.
 2. Add it to `.templatesyncignore`, or the next sync will reinstate what `initialize.sh` deleted.
 3. For a fragment rather than a whole file, wrap it in `<!-- blueprint-only:start -->` and `<!-- blueprint-only:end -->`.
    `initialize.sh` strips the range; `script/skills-check` verifies the markers are balanced, because an unbalanced
@@ -47,9 +47,19 @@ Outside this directory, a blueprint-only artefact needs all three steps:
 Maintaining the shipped agent skills has its own procedure:
 [`blueprint-skill-maintenance`](../../.agents/skills/blueprint-skill-maintenance/SKILL.md).
 
+## Developing the blueprint with its neighbours
+
+The blueprint is developed together with the agent skills it pins
+([ha-custom-integration-skills](https://github.com/jpawlowski/ha-custom-integration-skills)) and the Home Assistant
+blueprints of [ha.blueprint_collection](https://github.com/jpawlowski/ha.blueprint_collection). When the dev container
+is created, `script/blueprint-workspace` clones both into `.local/workspace/`, which is gitignored and on the host, so
+a rebuild keeps them. Open [`ha-blueprint.code-workspace`](../../ha-blueprint.code-workspace) — VS Code offers it when
+the folder opens, or _File_ › _Open Workspace from File_ — for all three in one window. Run the script again to clone
+what is missing. Both files are blueprint-only and gone from an initialised repository.
+
 ## Contents
 
-- [`DECISIONS.md`](DECISIONS.md) — architectural decisions about the blueprint itself
+- [`decisions/`](decisions/README.md) — architectural decisions about the blueprint itself, one record each
 - [`MIGRATION.md`](MIGRATION.md) — adopting the blueprint in an existing custom integration
 - [`TRANSFORMATION_PROMPT.md`](TRANSFORMATION_PROMPT.md) — prompting a coding agent to run the transformation
 
